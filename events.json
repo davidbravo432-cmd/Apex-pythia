@@ -1,0 +1,282 @@
+{
+  "pipeline": "apex-sports-intelligence-v1",
+  "source_video": "test_match.mp4",
+  "video_meta": {
+    "fps": 24.0,
+    "total_frames": 480,
+    "width": 640,
+    "height": 360
+  },
+  "processing_stats": {
+    "elapsed_seconds": 31.79,
+    "frames_per_second": 15.1
+  },
+  "events": [
+    {
+      "event_type": "shot",
+      "start_frame": 21,
+      "end_frame": 24,
+      "start_time": 0.875,
+      "end_time": 1.0,
+      "confidence": 1.0,
+      "location": [
+        249,
+        199
+      ],
+      "description": "Shot detected at (249, 199) \u2014 speed=20.3 px/frame, area=89 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 25,
+      "end_frame": 30,
+      "start_time": 1.0416666666666667,
+      "end_time": 1.25,
+      "confidence": 0.6700000166893005,
+      "location": [
+        374,
+        203
+      ],
+      "description": "Shot detected at (374, 203) \u2014 speed=13.4 px/frame, area=96 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 59,
+      "end_frame": 64,
+      "start_time": 2.4166666666666665,
+      "end_time": 2.625,
+      "confidence": 0.5,
+      "location": [
+        305,
+        163
+      ],
+      "description": "Shot detected at (305, 163) \u2014 speed=9.9 px/frame, area=450 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 91,
+      "end_frame": 96,
+      "start_time": 3.7916666666666665,
+      "end_time": 4.0,
+      "confidence": 0.4000000059604645,
+      "location": [
+        178,
+        25
+      ],
+      "description": "Shot detected at (178, 25) \u2014 speed=8.0 px/frame, area=246 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 92,
+      "end_frame": 97,
+      "start_time": 3.708333333333333,
+      "end_time": 3.9166666666666665,
+      "confidence": 0.44999998807907104,
+      "location": [
+        508,
+        214
+      ],
+      "description": "Shot detected at (508, 214) \u2014 speed=9.0 px/frame, area=81 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 116,
+      "end_frame": 121,
+      "start_time": 4.833333333333334,
+      "end_time": 5.041666666666667,
+      "confidence": 1.0,
+      "location": [
+        144,
+        176
+      ],
+      "description": "Shot detected at (144, 176) \u2014 speed=23.7 px/frame, area=461 px\u00b2"
+    },
+    {
+      "event_type": "defense",
+      "start_frame": 114,
+      "end_frame": 173,
+      "start_time": 7.083333333333333,
+      "end_time": 7.208333333333333,
+      "confidence": 0.5400000214576721,
+      "location": [
+        331,
+        176
+      ],
+      "description": "Defensive action at (331, 176) \u2014 convergence 70\u219253px"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 231,
+      "end_frame": 234,
+      "start_time": 9.625,
+      "end_time": 9.75,
+      "confidence": 0.4699999988079071,
+      "location": [
+        280,
+        204
+      ],
+      "description": "Shot detected at (280, 204) \u2014 speed=9.3 px/frame, area=86 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 237,
+      "end_frame": 242,
+      "start_time": 9.791666666666666,
+      "end_time": 10.0,
+      "confidence": 0.47999998927116394,
+      "location": [
+        386,
+        203
+      ],
+      "description": "Shot detected at (386, 203) \u2014 speed=9.5 px/frame, area=94 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 267,
+      "end_frame": 270,
+      "start_time": 11.125,
+      "end_time": 11.25,
+      "confidence": 0.4099999964237213,
+      "location": [
+        331,
+        176
+      ],
+      "description": "Shot detected at (331, 176) \u2014 speed=8.2 px/frame, area=443 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 273,
+      "end_frame": 278,
+      "start_time": 11.375,
+      "end_time": 11.583333333333334,
+      "confidence": 0.5,
+      "location": [
+        154,
+        24
+      ],
+      "description": "Shot detected at (154, 24) \u2014 speed=10.0 px/frame, area=183 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 296,
+      "end_frame": 301,
+      "start_time": 12.166666666666666,
+      "end_time": 12.375,
+      "confidence": 0.5299999713897705,
+      "location": [
+        376,
+        191
+      ],
+      "description": "Shot detected at (376, 191) \u2014 speed=10.6 px/frame, area=92 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 300,
+      "end_frame": 305,
+      "start_time": 12.5,
+      "end_time": 12.708333333333334,
+      "confidence": 1.0,
+      "location": [
+        133,
+        23
+      ],
+      "description": "Shot detected at (133, 23) \u2014 speed=24.2 px/frame, area=131 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 335,
+      "end_frame": 340,
+      "start_time": 13.958333333333332,
+      "end_time": 14.166666666666666,
+      "confidence": 0.49000000953674316,
+      "location": [
+        167,
+        25
+      ],
+      "description": "Shot detected at (167, 25) \u2014 speed=9.7 px/frame, area=330 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 346,
+      "end_frame": 351,
+      "start_time": 14.25,
+      "end_time": 14.458333333333334,
+      "confidence": 0.44999998807907104,
+      "location": [
+        605,
+        199
+      ],
+      "description": "Shot detected at (605, 199) \u2014 speed=8.9 px/frame, area=88 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 352,
+      "end_frame": 357,
+      "start_time": 14.666666666666666,
+      "end_time": 14.875,
+      "confidence": 1.0,
+      "location": [
+        142,
+        175
+      ],
+      "description": "Shot detected at (142, 175) \u2014 speed=24.1 px/frame, area=493 px\u00b2"
+    },
+    {
+      "event_type": "defense",
+      "start_frame": 351,
+      "end_frame": 403,
+      "start_time": 16.666666666666668,
+      "end_time": 16.791666666666668,
+      "confidence": 0.5400000214576721,
+      "location": [
+        331,
+        176
+      ],
+      "description": "Defensive action at (331, 176) \u2014 convergence 78\u219259px"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 451,
+      "end_frame": 454,
+      "start_time": 18.791666666666668,
+      "end_time": 18.916666666666668,
+      "confidence": 0.7699999809265137,
+      "location": [
+        250,
+        200
+      ],
+      "description": "Shot detected at (250, 200) \u2014 speed=15.5 px/frame, area=85 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 454,
+      "end_frame": 459,
+      "start_time": 18.916666666666668,
+      "end_time": 19.125,
+      "confidence": 0.7300000190734863,
+      "location": [
+        352,
+        210
+      ],
+      "description": "Shot detected at (352, 210) \u2014 speed=14.6 px/frame, area=91 px\u00b2"
+    },
+    {
+      "event_type": "shot",
+      "start_frame": 460,
+      "end_frame": 465,
+      "start_time": 19.166666666666668,
+      "end_time": 19.375,
+      "confidence": 0.8100000023841858,
+      "location": [
+        451,
+        182
+      ],
+      "description": "Shot detected at (451, 182) \u2014 speed=16.1 px/frame, area=84 px\u00b2"
+    }
+  ],
+  "event_counts": {
+    "shot": 18,
+    "pass": 0,
+    "defense": 2,
+    "total": 20
+  }
+}
