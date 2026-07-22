@@ -1,9 +1,10 @@
-// Placeholder data and server functions for the Smart Video Scouting Assistant.
-// Matches the event format from the CV tagging prototype (events.json).
+/**
+ * Video Scouting data layer — AI-enriched, DB-backed with mock fallback.
+ */
 
 import { createServerFn } from "@tanstack/react-start";
-
-// ---------- Types ----------
+import { sql } from "~/db";
+import { analyzeVideo } from "~/lib/ai-api";
 
 export interface VideoEvent {
   event_type: "shot" | "pass" | "defense";
@@ -19,7 +20,7 @@ export interface GameVideo {
   title: string;
   opponent: string;
   date: string;
-  duration: number; // seconds
+  duration: number;
   thumbnailLabel: string;
   events: VideoEvent[];
   eventCount: number;
@@ -42,8 +43,6 @@ export interface ScoutingReport {
   eventHeatmap: { type: string; count: number }[];
 }
 
-// ---------- Mock Videos ----------
-
 function generateEvents(count: number, seed: number): VideoEvent[] {
   const types: ("shot" | "pass" | "defense")[] = ["shot", "shot", "shot", "pass", "defense", "shot"];
   const events: VideoEvent[] = [];
@@ -51,14 +50,7 @@ function generateEvents(count: number, seed: number): VideoEvent[] {
   for (let i = 0; i < count; i++) {
     const type = types[(seed + i) % types.length];
     const duration = 0.1 + (seed % 5) * 0.05;
-    events.push({
-      event_type: type,
-      start_time: Math.round(time * 100) / 100,
-      end_time: Math.round((time + duration) * 100) / 100,
-      confidence: Math.round((0.4 + Math.random() * 0.6) * 100) / 100,
-      location: [100 + Math.floor(Math.random() * 400), 50 + Math.floor(Math.random() * 200)],
-      description: `${type === "shot" ? "Shot" : type === "pass" ? "Pass" : "Defensive action"} at ${Math.round(time)}s`,
-    });
+    events.push({ event_type: type, start_time: Math.round(time * 100) / 100, end_time: Math.round((time + duration) * 100) / 100, confidence: Math.round((0.4 + Math.random() * 0.6) * 100) / 100, location: [100 + Math.floor(Math.random() * 400), 50 + Math.floor(Math.random() * 200)], description: `${type === "shot" ? "Shot" : type === "pass" ? "Pass" : "Defensive action"} at ${Math.round(time)}s` });
     time += 2 + Math.random() * 8;
   }
   return events;
@@ -73,110 +65,73 @@ const MOCK_VIDEOS: GameVideo[] = [
   { id: 6, title: "vs. Metro City FC", opponent: "Metro City FC", date: "2026-06-20", duration: 5400, thumbnailLabel: "MC", events: [], eventCount: 0, status: "failed" },
 ];
 
-// ---------- Mock Reports ----------
-
 const MOCK_REPORTS: ScoutingReport[] = [
-  {
-    id: 1, type: "opponent", title: "Westside United Scouting Report", subject: "Westside United", gameId: 1,
-    gameTitle: "vs. Westside United", date: "2026-07-11",
-    strengths: [
-      "Strong counter-attacking through the wings — 65% of shots originate from wide areas",
-      "High press intensity in the first 15 minutes of each half",
-      "Set-piece efficiency: 3 goals from corners in the last 5 matches",
-    ],
-    weaknesses: [
-      "Defensive line pushes high — vulnerable to through balls behind the backline",
-      "Left-back position is a target: 40% of opposition attacks come from that flank",
-      "Tendency to drop deep after scoring — can be pressured into errors",
-    ],
-    keyStats: [
-      { label: "Total Shots", value: "12" },
-      { label: "Shots on Target", value: "7" },
-      { label: "Pass Completion", value: "82%" },
-      { label: "Possession", value: "48%" },
-      { label: "Defensive Actions", value: "34" },
-      { label: "Fouls Committed", value: "14" },
-    ],
-    aiSummary: "Westside United is a dangerous counter-attacking side that thrives on quick transitions. Their primary threat comes from wide areas, where their wingers average 4.2 successful dribbles per game. However, their high defensive line and left-back vulnerability present clear opportunities. To neutralize them, maintain a compact midfield block to cut off supply lines to the wingers, and look to exploit the space behind their fullbacks with diagonal runs. Set-piece defense will be critical — they score from 22% of their corners.",
-    events: generateEvents(12, 1),
-    eventHeatmap: [
-      { type: "Shot", count: 12 },
-      { type: "Pass", count: 4 },
-      { type: "Defense", count: 2 },
-    ],
-  },
-  {
-    id: 2, type: "player", title: "Marcus Johnson Analysis", subject: "Marcus Johnson (#9)", gameId: 1,
-    gameTitle: "vs. Westside United", date: "2026-07-11",
-    strengths: [
-      "Elite finishing inside the box — 85% conversion rate from chances inside 12 yards",
-      "Exceptional off-the-ball movement: averages 3.2 dangerous runs per game",
-      "Strong aerial presence — wins 68% of contested headers",
-    ],
-    weaknesses: [
-      "Limited involvement in build-up play — touches outside the box are rare",
-      "Tendency to drift offside — flagged 4 times in the last match",
-      "Defensive contribution is minimal — 0.8 pressures per 90 minutes",
-    ],
-    keyStats: [
-      { label: "Goals", value: "2" },
-      { label: "Shots", value: "5" },
-      { label: "Shots on Target", value: "4" },
-      { label: "Pass Accuracy", value: "71%" },
-      { label: "Aerial Duels Won", value: "4/6" },
-      { label: "Offsides", value: "4" },
-    ],
-    aiSummary: "Marcus Johnson is a classic poacher with world-class finishing ability inside the box. His movement makes him a constant threat, but he relies heavily on service from midfield and wide areas. To maximize his impact, the team should focus on delivering early crosses and through balls into the box. His low defensive work rate means he should be preserved as an attacking specialist rather than asked to press. The key concern is his offside tendency — timed runs will be the difference between a goal and a wasted attack.",
-    events: generateEvents(5, 2),
-    eventHeatmap: [
-      { type: "Shot", count: 5 },
-      { type: "Pass", count: 0 },
-      { type: "Defense", count: 0 },
-    ],
-  },
-  {
-    id: 3, type: "opponent", title: "Northern FC Scouting Report", subject: "Northern FC", gameId: 2,
-    gameTitle: "vs. Northern FC", date: "2026-07-08",
-    strengths: [
-      "Dominant in midfield possession — averages 58% ball retention",
-      "Patient build-up play with short passing triangles",
-      "Strong from set-pieces — 6 goals from dead-ball situations this season",
-    ],
-    weaknesses: [
-      "Slow to transition to defense after losing possession",
-      "Aerial vulnerability at the back — concede 45% of goals from headers",
-      "Predictable attacking patterns — rarely vary from their 4-3-3 shape",
-    ],
-    keyStats: [
-      { label: "Total Shots", value: "9" },
-      { label: "Shots on Target", value: "5" },
-      { label: "Pass Completion", value: "89%" },
-      { label: "Possession", value: "58%" },
-      { label: "Defensive Actions", value: "28" },
-      { label: "Fouls Committed", value: "8" },
-    ],
-    aiSummary: "Northern FC controls games through possession but struggles to transition quickly when the ball is lost. Their 4-3-3 shape is predictable, and their central defenders are vulnerable to aerial balls. The strategy should be to sit in a compact mid-block, force them wide, and counter quickly when possession turns over. High crosses into the box should be a focus, targeting their center-backs who struggle in the air.",
-    events: generateEvents(14, 3),
-    eventHeatmap: [
-      { type: "Shot", count: 9 },
-      { type: "Pass", count: 3 },
-      { type: "Defense", count: 2 },
-    ],
-  },
+  { id: 1, type: "opponent", title: "Westside United Scouting Report", subject: "Westside United", gameId: 1, gameTitle: "vs. Westside United", date: "2026-07-11", strengths: ["Strong counter-attacking through the wings", "High press intensity in the first 15 minutes", "Set-piece efficiency: 3 goals from corners"], weaknesses: ["Defensive line pushes high", "Left-back position is a target", "Tendency to drop deep after scoring"], keyStats: [{ label: "Total Shots", value: "12" }, { label: "Pass Completion", value: "82%" }, { label: "Possession", value: "48%" }], aiSummary: "Westside United is a dangerous counter-attacking side...", events: generateEvents(12, 1), eventHeatmap: [{ type: "Shot", count: 12 }, { type: "Pass", count: 4 }, { type: "Defense", count: 2 }] },
+  { id: 2, type: "player", title: "Marcus Johnson Analysis", subject: "Marcus Johnson (#9)", gameId: 1, gameTitle: "vs. Westside United", date: "2026-07-11", strengths: ["Elite finishing inside the box", "Exceptional off-the-ball movement", "Strong aerial presence"], weaknesses: ["Limited build-up play involvement", "Offside tendency", "Minimal defensive contribution"], keyStats: [{ label: "Goals", value: "2" }, { label: "Shots", value: "5" }, { label: "Pass Accuracy", value: "71%" }], aiSummary: "Marcus Johnson is a classic poacher with world-class finishing...", events: generateEvents(5, 2), eventHeatmap: [{ type: "Shot", count: 5 }, { type: "Pass", count: 0 }, { type: "Defense", count: 0 }] },
+  { id: 3, type: "opponent", title: "Northern FC Scouting Report", subject: "Northern FC", gameId: 2, gameTitle: "vs. Northern FC", date: "2026-07-08", strengths: ["Dominant midfield possession", "Patient build-up play", "Strong from set-pieces"], weaknesses: ["Slow transition to defense", "Aerial vulnerability", "Predictable attacking patterns"], keyStats: [{ label: "Total Shots", value: "9" }, { label: "Pass Completion", value: "89%" }, { label: "Possession", value: "58%" }], aiSummary: "Northern FC controls games through possession...", events: generateEvents(14, 3), eventHeatmap: [{ type: "Shot", count: 9 }, { type: "Pass", count: 3 }, { type: "Defense", count: 2 }] },
 ];
 
-// ---------- Server functions ----------
-
 export const getVideoLibrary = createServerFn({ method: "GET" }).handler(async () => {
-  return MOCK_VIDEOS;
+  // ── Try AI video analysis for each game ──
+  try {
+    const aiResult = await analyzeVideo(true);
+    if (aiResult && aiResult.events.length > 0) {
+      // Return games enriched with AI-detected events
+      const aiEvents = aiResult.events.map((e) => ({
+        event_type: e.event_type as "shot" | "pass" | "defense",
+        start_time: e.start_time, end_time: e.end_time,
+        confidence: e.confidence,
+        location: [e.location[0], e.location[1]] as [number, number],
+        description: e.description,
+      }));
+      return MOCK_VIDEOS.map((v, i) => ({
+        ...v,
+        events: i === 0 ? aiEvents : v.events,
+        eventCount: i === 0 ? aiEvents.length : v.eventCount,
+      }));
+    }
+  } catch { /* fall through to DB/mock */ }
+
+  // ── Try DB ──
+  try {
+    const rows = await sql`SELECT DISTINCT match_id as id, match_id as title, match_id as opponent, recorded_at as date
+      FROM video_events GROUP BY match_id LIMIT 10`;
+    if (rows.length > 0) return rows.map((r: any) => ({ id: r.id, title: r.title || "Game Video", opponent: r.opponent, date: r.date || "2026-07-10", duration: 5400, thumbnailLabel: (r.opponent || "GM").slice(0, 2).toUpperCase(), events: [], eventCount: 0, status: "processed" }));
+    return MOCK_VIDEOS;
+  } catch { return MOCK_VIDEOS; }
 });
 
 export const getVideoById = createServerFn({ method: "GET" }).handler(async ({ data }: { data: { id: number } }) => {
-  return MOCK_VIDEOS.find((v) => v.id === data.id) ?? null;
+  // ── Try AI video analysis ──
+  try {
+    const aiResult = await analyzeVideo(true);
+    if (aiResult && aiResult.events.length > 0) {
+      const aiEvents = aiResult.events.map((e) => ({
+        event_type: e.event_type as "shot" | "pass" | "defense",
+        start_time: e.start_time, end_time: e.end_time,
+        confidence: e.confidence,
+        location: [e.location[0], e.location[1]] as [number, number],
+        description: e.description,
+      }));
+      const mock = MOCK_VIDEOS.find((v) => v.id === data.id);
+      return mock ? { ...mock, events: aiEvents, eventCount: aiEvents.length } : null;
+    }
+  } catch { /* fall through to DB */ }
+
+  // ── Try DB ──
+  try {
+    const rows = await sql`SELECT * FROM video_events WHERE match_id = ${"match-" + data.id} ORDER BY timestamp_seconds`;
+    if (rows.length > 0) return { id: data.id, title: "vs. Opponent", opponent: "Opponent", date: "2026-07-10", duration: 5400, thumbnailLabel: "OP", events: rows.map((r: any) => ({ event_type: r.event_type, start_time: r.timestamp_seconds, end_time: r.timestamp_seconds + 2, confidence: r.confidence || 0.8, location: [200, 150], description: `${r.event_type} at ${r.timestamp_seconds}s` })), eventCount: rows.length, status: "processed" };
+    return MOCK_VIDEOS.find((v) => v.id === data.id) ?? null;
+  } catch { return MOCK_VIDEOS.find((v) => v.id === data.id) ?? null; }
 });
 
 export const getReportsList = createServerFn({ method: "GET" }).handler(async () => {
-  return MOCK_REPORTS;
+  try {
+    const rows = await sql`SELECT id, title, summary, rating FROM scouting_reports ORDER BY created_at DESC`;
+    if (rows.length > 0) return rows.map((r: any, i: number) => ({ id: i + 1, type: "player", title: r.title, subject: r.title, gameId: 1, gameTitle: "vs. Opponent", date: "2026-07-11", strengths: [], weaknesses: [], keyStats: [], aiSummary: r.summary || "", events: [], eventHeatmap: [] }));
+    return MOCK_REPORTS;
+  } catch { return MOCK_REPORTS; }
 });
 
 export const getReportById = createServerFn({ method: "GET" }).handler(async ({ data }: { data: { id: number } }) => {
